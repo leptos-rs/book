@@ -64,6 +64,10 @@ let once = OnceResource::new(load_data(42));
 
 Both `LocalResource` and `Resource` implement the various signal access methods (`.read()`, `.with()`, `.get()`), but return `Option<T>` instead of `T`; they will be `None` until the async data has loaded.
 
+Awaiting a `Resource` clones its loaded value. Its `IntoFuture` implementation requires that value's type to implement `Clone`. For example, if `MyType` does not implement `Clone`, awaiting a `Resource<Vec<MyType>>` can produce E0277 (`Resource<Vec<MyType>>` is not a future) because `Vec<MyType>` cannot be cloned.
+
+If you need the owned value from `.await`, use a type that implements `Clone` (for example, by deriving or implementing it on `MyType`). If you only need to inspect the loaded value, `.with()` lets you borrow it without cloning it.
+
 ```admonish sandbox title="Live example" collapsible=true
 
 [Click to open CodeSandbox.](https://codesandbox.io/p/devbox/10-resource-0-7-q5xr9m?file=%2Fsrc%2Fmain.rs%3A7%2C30)
