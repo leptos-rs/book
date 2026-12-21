@@ -64,6 +64,8 @@ let once = OnceResource::new(load_data(42));
 
 Both `LocalResource` and `Resource` implement the various signal access methods (`.read()`, `.with()`, `.get()`), but return `Option<T>` instead of `T`; they will be `None` until the async data has loaded.
 
+They implement `IntoFuture` (and therefore support `.await`) if their output type `T` implements `Clone`. If `T` cannot be cloned, you can use [`.by_ref()`](https://docs.rs/leptos/latest/leptos/prelude/struct.Resource.html#method.by_ref) to get a `Future` that resolves to a reference to the value: i.e., `some_cloneable_resource.await` or `some_cloneable_resource.by_ref().await`.
+
 ```admonish sandbox title="Live example" collapsible=true
 
 [Click to open CodeSandbox.](https://codesandbox.io/p/devbox/10-resource-0-7-q5xr9m?file=%2Fsrc%2Fmain.rs%3A7%2C30)
